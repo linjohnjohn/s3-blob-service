@@ -115,29 +115,36 @@
         uploadStatus.className = "status";
       });
 
+      // TODO (practice): implement the upload flow.
+      //
+      // Goal: take the user's selected file and complete the two-step
+      // presigned-URL dance (server -> presigned URL -> direct PUT to S3).
+      //
+      // Pseudocode:
+      //   1. Read the selected file from fileInput.files. Bail if none.
+      //   2. Disable the upload button, reveal the progress bar, set it to 0.
+      //   3. Show a "requesting presigned URL" status.
+      //   4. POST { filename, contentType } to /uploads via postJson(...).
+      //      contentType: fall back to "application/octet-stream" if the
+      //      browser doesn't know one (file.type can be empty string).
+      //   5. Show an "uploading" status using the file name.
+      //   6. PUT the raw file bytes to the returned uploadUrl using
+      //      putWithProgress(uploadUrl, file, onProgress) so the bar moves.
+      //   7. On success: show an "uploaded as <key>" status, clear the file
+      //      input, then await loadObjects() to refresh the list.
+      //   8. On error: show the error message in the upload status area.
+      //   9. Always: re-enable the button (only if a file is still selected)
+      //      and hide the progress bar — use try/finally so this runs whether
+      //      the upload succeeded or failed.
+      //
+      // What's already in scope:
+      //   - postJson(path, body) -> Promise<JSON>     (throws on non-2xx)
+      //   - putWithProgress(url, file, onProgress)    (XHR with upload progress)
+      //   - setStatus(el, text, kind)                 (kind: null | "ok" | "err")
+      //   - loadObjects()                             (refreshes the table)
+      //
       uploadBtn.addEventListener("click", async () => {
-        const file = fileInput.files[0];
-        if (!file) return;
-        uploadBtn.disabled = true;
-        progress.hidden = false;
-        progress.value = 0;
-        setStatus(uploadStatus, "Requesting presigned URL…", null);
-        try {
-          const { uploadUrl, key } = await postJson("/uploads", {
-            filename: file.name,
-            contentType: file.type || "application/octet-stream",
-          });
-          setStatus(uploadStatus, `Uploading ${file.name}…`, null);
-          await putWithProgress(uploadUrl, file, (pct) => { progress.value = pct; });
-          setStatus(uploadStatus, `Uploaded as ${key}`, "ok");
-          fileInput.value = "";
-          await loadObjects();
-        } catch (err) {
-          setStatus(uploadStatus, `Error: ${err.message}`, "err");
-        } finally {
-          uploadBtn.disabled = fileInput.files.length === 0;
-          progress.hidden = true;
-        }
+        // TODO: implement
       });
 
       refreshBtn.addEventListener("click", loadObjects);
@@ -186,13 +193,28 @@
         });
       }
 
-      async function downloadObject(key) {
-        try {
-          const { downloadUrl } = await getJson(`/downloads/${key}`);
-          window.open(downloadUrl, "_blank", "noopener");
-        } catch (err) {
-          setStatus(listStatus, `Download error: ${err.message}`, "err");
-        }
+      // TODO (practice): implement the download flow.
+      //
+      // Goal: ask the server for a short-lived GET URL for `key` and open it.
+      //
+      // Pseudocode:
+      //   1. GET /downloads/<key> via getJson(...). The key may contain "/"
+      //      and that's fine — the server's regex route captures it. The
+      //      filename slug is restricted to safe chars so no encoding needed.
+      //   2. Pull downloadUrl out of the response.
+      //   3. Open it in a new tab: window.open(url, "_blank", "noopener").
+      //      The "noopener" is a security best practice — it prevents the
+      //      opened page from accessing window.opener (reverse-tabnabbing).
+      //   4. On error, surface the message in the list status area
+      //      via setStatus(listStatus, ..., "err").
+      //
+      // What's already in scope:
+      //   - getJson(path) -> Promise<JSON>   (throws on non-2xx)
+      //   - setStatus(el, text, kind)        (kind: null | "ok" | "err")
+      //   - listStatus                       (status line below the table)
+      //
+      async function downloadObject(_key) {
+        // TODO: implement
       }
 
       async function deleteObject(key) {

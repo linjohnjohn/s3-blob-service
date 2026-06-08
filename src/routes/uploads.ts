@@ -16,12 +16,32 @@ const bodySchema = z.object({
 
 export const uploadsRouter = Router();
 
+// TODO (practice): implement POST /uploads.
+//
+// Goal: client posts { filename, contentType } and gets back a short-lived
+// presigned PUT URL plus the server-chosen object key.
+//
+// Pseudocode:
+//   1. Validate req.body using bodySchema. On failure, ZodError bubbles to the
+//      central error handler and becomes a 400 — no try/catch needed here.
+//   2. Generate the S3 key from the validated filename (UUID prefix + slug).
+//   3. Ask S3 for a 15-minute presigned PUT URL for that key + contentType.
+//   4. Send the helper's result back as JSON.
+//
+// What's already imported and ready to use:
+//   - bodySchema.parse(req.body) -> { filename, contentType } (throws on bad input)
+//   - generateKey(filename) -> "<uuid>/<slug>"
+//   - getUploadUrl(key, contentType) -> { key, uploadUrl, expiresIn }
+//
+// Hints:
+//   - asyncHandler is already wrapping the function; thrown errors flow to the
+//     central error middleware, so no manual try/catch.
+//   - Don't reshape the helper's return — it already matches the response
+//     contract { key, uploadUrl, expiresIn: 900 }.
+//
 uploadsRouter.post(
   "/uploads",
-  asyncHandler(async (req, res) => {
-    const { filename, contentType } = bodySchema.parse(req.body);
-    const key = generateKey(filename);
-    const result = await getUploadUrl(key, contentType);
-    res.json(result);
+  asyncHandler(async (_req, _res) => {
+    throw new Error("TODO: implement POST /uploads");
   }),
 );
