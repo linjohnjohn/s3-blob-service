@@ -8,9 +8,10 @@
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc",
+    "build": "tsc && tsc -p tsconfig.browser.json",
+    "build:client": "tsc -p tsconfig.browser.json",
     "start": "node dist/index.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.browser.json --noEmit"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.658.0",

@@ -42,6 +42,15 @@ export const uploadsRouter = Router();
 uploadsRouter.post(
   "/uploads",
   asyncHandler(async (_req, _res) => {
-    throw new Error("TODO: implement POST /uploads");
+    /**
+     - validate request parameters, file metadata, content type, size etc
+     - generate s3 key
+    - Get and return presigned url for upload under that key
+     */ 
+    const { filename, contentType }  = bodySchema.parse(_req.body);
+    
+    const uid = generateKey(filename);
+    const presignedUrl = await getUploadUrl(uid, contentType);
+    _res.json(presignedUrl);
   }),
 );
